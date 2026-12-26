@@ -201,6 +201,37 @@ details p { padding: 0 44px 24px 0; max-width: 40em; }
 .instalar { grid-column: 2; grid-row: 1 / 3; }
 .instalar ol { margin-top: 14px; padding-left: 1.3em; display: grid; gap: 12px; }
 .instalar li::marker { font-weight: 700; }
+.linha { margin-top: 18px; min-height: 48px; padding: 0 20px; border: 2px solid var(--tinta); border-radius: 12px; background: none; font-weight: 700; }
+.linha:hover { background: var(--clareira); }
+.contato { margin-top: 18px; }
+.zap { font-weight: 700; text-underline-offset: 4px; display: inline-block; padding-block: 6px; }
+[data-zap-numero] { white-space: nowrap; }
+
+/* tutorial de instalação */
+body:has(.tutorial[open]) { overflow: hidden; }
+.tutorial { width: min(640px, calc(100vw - 32px)); max-height: min(860px, calc(100dvh - 32px)); padding: 0; border: 0; border-radius: 20px; background: #fff; color: var(--tinta); overflow: hidden; }
+.tutorial[open] { display: flex; flex-direction: column; }
+.tutorial::backdrop { background: rgba(16, 48, 31, .72); }
+.tut-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px; background: var(--mata); }
+.tut-topo h2 { font-size: 1.55rem; } .tut-topo h2:focus { outline: none; box-shadow: none; }
+.tut-topo button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--tinta); color: #fff; font-weight: 600; }
+.tut-corpo { overflow-y: auto; padding: 20px 28px 28px; overscroll-behavior: contain; }
+.tut-passos { list-style: none; counter-reset: passo; margin-top: 22px; display: grid; gap: 24px; }
+.tut-passos li { counter-increment: passo; position: relative; padding-left: 50px; display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 12px 24px; align-items: center; }
+.tut-passos li::before { content: counter(passo); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--fita); display: grid; place-items: center; font: 800 1.1rem/1 var(--titulo); }
+.tut-passos li > div:only-child { grid-column: 1 / -1; }
+.tut-passos h3 { padding-top: 5px; } .tut-passos div > p { font-size: 1rem; line-height: 1.5; margin-top: 4px; }
+.tut-passos .tela { background: #EEF3E4; border-radius: 14px; padding: 14px; }
+.tela p { margin: 0; font-size: .86rem; line-height: 1.35; } .tela b { display: block; font-size: .95rem; }
+.t-acao { display: block; margin-top: 10px; padding: 8px; border-radius: 18px; background: var(--tinta); color: #fff; text-align: center; font-weight: 700; font-size: .9rem; }
+.tela .t-linha, .tela .t-app { display: flex; align-items: center; gap: 10px; } .t-linha { justify-content: space-between; }
+.t-chave { flex: none; width: 42px; height: 24px; border-radius: 12px; background: var(--fita); position: relative; }
+.t-chave::after { content: ""; position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+.tutorial details:first-of-type { margin-top: 20px; } .tutorial summary { font-size: 1.1rem; padding-block: 14px; } .tutorial details p { padding-bottom: 16px; font-size: 1rem; }
+.tut-fim { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; }
+.tut-zap { background: var(--tinta); color: #fff; text-decoration: none; font-weight: 700; padding: 13px 22px; border-radius: 12px; }
+.tut-zap:hover { background: #1C4530; } .tut-de-novo { font-weight: 600; text-underline-offset: 4px; padding-block: 12px; }
+
 .rodape { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 28px; font-size: .95rem; }
 
 @media (max-width: 1180px) and (min-width: 901px) { :root { --folha-l: 390px; } 
@@ -229,6 +260,9 @@ details p { padding: 0 44px 24px 0; max-width: 40em; }
   .acesso .faixa { grid-template-columns: minmax(0, 1fr); } .instalar { grid-column: 1; grid-row: auto; }
 }
 @media (max-width: 600px) {
+  .tutorial { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+  .tut-topo { padding: 12px 20px; } .tut-topo h2 { font-size: 1.35rem; } .tut-corpo { padding: 16px 20px 28px; }
+  .tut-passos li { grid-template-columns: 1fr; } .tela { max-width: 260px; } .tut-zap { flex: 1 1 100%; text-align: center; }
   .topo { flex-wrap: wrap; column-gap: 16px; }
   .topo .marca { min-height: 72px; }
   .topo nav { width: 100%; flex-direction: column; gap: 0; padding-bottom: 14px; }

@@ -14,6 +14,31 @@
     a.querySelector('.detalhe').textContent = cfg.detalhe || '';
   });
 
+  const zap = String(cfg.whatsapp || '').replace(/\D/g, '');
+  if (zap) {
+    $$('[data-zap]').forEach(a => { a.href = `https://wa.me/${zap}?text=${encodeURIComponent(cfg.mensagem || '')}`; });
+    $$('[data-zap-numero]').forEach(x => { x.textContent = zap.replace(/^55(\d\d)(\d{4,5})(\d{4})$/, '($1) $2-$3'); });
+  }
+
+  /* ---------- tutorial de instalação: abre junto com o download ---------- */
+  const tutorial = $('#tutorial');
+  if (/\.apk$/i.test(cfg.link || '') && tutorial.showModal) {
+    const aviso = $('#tut-aviso'), baixando = aviso.textContent, android = /Android/i.test(navigator.userAgent);
+    const abrirTutorial = baixou => {
+      aviso.textContent = !android ? `O GeoTop funciona em celulares Android. Abra ${location.host}${location.pathname.replace(/index\.html$/, '')} no navegador do celular e baixe por lá.`
+        : baixou ? baixando : 'Baixe o arquivo e siga estes passos no celular. Os nomes mudam um pouco conforme a marca.';
+      tutorial.showModal();
+      $('.tut-corpo').scrollTop = 0;
+      $('#t-tut').focus();
+    };
+    $('#de-novo').href = cfg.link;
+    $('#ver-tutorial').hidden = false;
+    $('#ver-tutorial').addEventListener('click', () => abrirTutorial(false));
+    $$('[data-acesso]').forEach(a => a.addEventListener('click', () => abrirTutorial(true)));
+    $('#fechar-tutorial').addEventListener('click', () => tutorial.close());
+    tutorial.addEventListener('click', e => { if (e.target === tutorial) tutorial.close(); });
+  }
+
   /* ---------- menu no celular (sem JavaScript, os links ficam à vista) ---------- */
   const menu = $('#menu');
   const abrirMenu = on => {

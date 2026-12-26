@@ -45,7 +45,7 @@
       <h1 id="titulo">Meça o terreno no celular. <span>Veja a área na hora.</span></h1>
       <div class="chamada-texto">
         <p>Marque os pontos da divisa em campo, mesmo sem internet. O GeoTop calcula a área, o perímetro e a medida de cada lado, e gera a planta e os arquivos se você precisar.</p>
-        <a class="botao" data-acesso href="GeoTop.apk" download><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5 17.5 10M4 20.5h16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b class="rotulo">Baixar o GeoTop</b><small class="detalhe">Android 7 ou superior, 67 MB</small></span></a>
+        <a class="botao" data-acesso href="GeoTop.apk" download><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5 17.5 10M4 20.5h16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b class="rotulo">Baixar o GeoTop</b><small class="detalhe">Android, versão 1.1.1, 67 MB</small></span></a>
       </div>
     </div>
 
@@ -189,14 +189,16 @@ P0,455218.45,9389731.21</pre>
   <section class="acesso" id="acesso" aria-labelledby="t-ace">
     <div class="faixa">
       <h2 id="t-ace">Leve o GeoTop no próximo levantamento</h2>
-      <a class="botao" data-acesso href="GeoTop.apk" download><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5 17.5 10M4 20.5h16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b class="rotulo">Baixar o GeoTop</b><small class="detalhe">Android 7 ou superior, 67 MB</small></span></a>
+      <a class="botao" data-acesso href="GeoTop.apk" download><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5 17.5 10M4 20.5h16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b class="rotulo">Baixar o GeoTop</b><small class="detalhe">Android, versão 1.1.1, 67 MB</small></span></a>
       <div class="instalar">
         <h3>Como instalar</h3>
         <ol>
-          <li>Abra esta página no celular Android e toque em Baixar o GeoTop.</li>
-          <li>Abra o arquivo baixado. Se o Android pedir, permita que o navegador instale aplicativos.</li>
+          <li>Abra esta página em um celular com Android 7 ou superior e toque em Baixar o GeoTop.</li>
+          <li>Abra o arquivo, permita a instalação pelo navegador e toque em Instalar.</li>
           <li>Crie sua conta com internet. Você já pode medir; documentos e exportações são liberados após a aprovação da conta.</li>
         </ol>
+        <button type="button" class="linha" id="ver-tutorial" hidden>Ver o passo a passo com imagens</button>
+        <p class="contato">Dúvidas ou problemas para instalar? <a class="zap" data-zap href="https://wa.me/5588999213150?text=Ol%C3%A1!%20Vim%20pela%20p%C3%A1gina%20do%20GeoTop." target="_blank" rel="noopener">Chame no WhatsApp <span data-zap-numero>(88) 99921-3150</span></a></p>
       </div>
     </div>
   </section>
@@ -205,6 +207,41 @@ P0,455218.45,9389731.21</pre>
 <footer class="faixa rodape">
   <a class="marca" href="#conteudo" aria-label="GeoTop, voltar ao início"><img src="img/marca.svg" alt="" width="32" height="32"><span>Geo<b>Top</b></span></a>
   <p>Medição e topografia no Android.</p>
+  <a class="zap" data-zap href="https://wa.me/5588999213150?text=Ol%C3%A1!%20Vim%20pela%20p%C3%A1gina%20do%20GeoTop." target="_blank" rel="noopener">WhatsApp <span data-zap-numero>(88) 99921-3150</span></a>
 </footer>
+
+<dialog class="tutorial" id="tutorial" aria-labelledby="t-tut">
+  <div class="tut-topo">
+    <h2 id="t-tut" tabindex="-1">Como instalar o GeoTop</h2>
+    <button type="button" id="fechar-tutorial">Fechar</button>
+  </div>
+  <div class="tut-corpo">
+    <p id="tut-aviso">O download começou. Enquanto ele termina, veja o que vai aparecer no celular. Os nomes mudam um pouco conforme a marca.</p>
+    <ol class="tut-passos">
+      <li>
+        <div><h3>Abra o arquivo baixado</h3>
+        <p>Toque em Abrir no aviso do navegador ou procure GeoTop.apk em Downloads. Se o navegador perguntar se quer baixar mesmo assim, confirme.</p></div>
+        <div class="tela" aria-hidden="true"><p><b>GeoTop.apk</b>Download concluído</p><span class="t-acao">Abrir</span></div>
+      </li>
+      <li>
+        <div><h3>Permita a instalação</h3>
+        <p>O Android bloqueia aplicativos de fora da Play Store até você autorizar. Toque em Configurações, ligue Permitir desta fonte e volte.</p></div>
+        <div class="tela" aria-hidden="true"><p class="t-linha"><b>Permitir desta fonte</b><i class="t-chave"></i></p></div>
+      </li>
+      <li>
+        <div><h3>Toque em Instalar</h3>
+        <p>Se o Play Protect oferecer uma verificação, aceite: ela leva alguns segundos. Depois é só concluir.</p></div>
+        <div class="tela" aria-hidden="true"><p class="t-app"><img src="img/marca.svg" alt="" width="36" height="36"><b>GeoTop</b></p><span class="t-acao">Instalar</span></div>
+      </li>
+      <li>
+        <div><h3>Abra e crie sua conta</h3>
+        <p>Use internet neste primeiro acesso. Depois, volte às configurações e desligue Permitir desta fonte: o GeoTop continua funcionando.</p></div>
+      </li>
+    </ol>
+    <details><summary>Meu Samsung não deixa instalar</summary><p>Alguns modelos têm o Bloqueador automático. Em Configurações, abra Segurança e privacidade, toque em Bloqueador automático e desligue. Instale o GeoTop e ligue o bloqueador de novo em seguida.</p></details>
+    <details><summary>Apareceu aviso de app nocivo</summary><p>Não continue. Apague o arquivo, baixe de novo só por esta página e, se o aviso voltar, mande uma foto da tela pelo WhatsApp.</p></details>
+    <div class="tut-fim"><a class="tut-zap" data-zap href="https://wa.me/5588999213150?text=Ol%C3%A1!%20Vim%20pela%20p%C3%A1gina%20do%20GeoTop." target="_blank" rel="noopener">Pedir ajuda no WhatsApp</a><a class="tut-de-novo" id="de-novo" href="GeoTop.apk" download>Baixar de novo</a></div>
+  </div>
+</dialog>
 </body>
 </html>
