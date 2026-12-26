@@ -27,8 +27,8 @@
     if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { abrirMenu(false); menu.focus(); }
   });
 
-  /* ---------- memorial, folhas e CSV só para leitura ---------- */
-  for (const el of $$('.rolagem, .trecho, .doc, .csv'))
+  /* ---------- folhas (inclusive o memorial) e CSV só para leitura ---------- */
+  for (const el of $$('.doc, .csv'))
     for (const t of ['copy', 'cut', 'contextmenu', 'dragstart', 'selectstart'])
       el.addEventListener(t, e => e.preventDefault());
 
@@ -46,7 +46,7 @@
   function textoPontos(c) {
     let t = `<p>Inicia-se a descrição deste perímetro no vértice ${coord(0)}`, last = -1;
     for (const s of c.segs) {
-      t += `<span class="tr" data-s="${s.i}">`;
+      t += `<span>`;
       if (v[s.i].conf !== last) {
         last = v[s.i].conf;
         t += `; deste, segue confrontando com ${nomes[last]}, com os seguintes azimutes e distâncias: `;
@@ -68,22 +68,17 @@
     ['Sistema', 'SIRGAS 2000, UTM fuso 24 Sul, MC 39° W']
   ].map(([k, x]) => `<div><dt>${k}:</dt><dd>${x}</dd></div>`).join('');
   const hoje = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
-  $('#m-data').textContent = `Senador Pompeu, ${hoje}.`;
 
-  function pintarMemorial(c) {
-    $('#m-campos').innerHTML = campos(c);
-    $('#m-texto').innerHTML = formato === 'pontos' ? textoPontos(c) : textoLados(c);
-    destacar();
-  }
-  function destacar(rolar) {
-    const cx = $('#rolagem');
-    cx.querySelectorAll('.pt').forEach(x => x.classList.toggle('on', +x.dataset.p === sel));
-    cx.querySelectorAll('.md').forEach(x => x.classList.toggle('on', +x.dataset.a === sel || +x.dataset.b === sel));
-    const alvo = rolar && cx.querySelector('.on');
-    if (alvo && cx.scrollHeight > cx.clientHeight + 4 && getComputedStyle(cx).overflowY === 'auto') {
-      const topo = alvo.getBoundingClientRect().top - cx.getBoundingClientRect().top + cx.scrollTop - 70;
-      cx.scrollTo({ top: topo, behavior: calmo ? 'auto' : 'smooth' });
-    }
+  /* ---------- medidas ao lado do mapa ---------- */
+  function pintarMedidas(c) {
+    $('#t-area').textContent = $('#r-area').textContent = `${br(c.area / 1e4, 4)} ha`;
+    $('#t-m2').textContent = `${br(c.area)} m²`;
+    $('#t-per').textContent = $('#r-per').textContent = `${br(c.per)} m`;
+    $('#vizinhos').innerHTML = nomes.map((nome, k) => {
+      const lados = c.segs.filter(s => v[s.i].conf === k);
+      return `<li><p><span>${nome}</span><b>${br(lados.reduce((t, s) => t + s.dist, 0))} m</b></p><p class="lados">` +
+        lados.map(s => `<span class="lado${s.i === sel || s.j === sel ? ' on' : ''}" data-s="${s.i}">P${s.i} a P${s.j}: ${br(s.dist)} m</span>`).join('') + '</p></li>';
+    }).join('');
   }
 
   /* ---------- carta ---------- */
@@ -169,7 +164,7 @@
   verts.innerHTML = v.map((_, i) => `<g class="vert" data-i="${i}" tabindex="0" role="button"><circle class="alvo" r="24"/><circle class="halo" r="17"/><circle class="foco" r="15"/><circle class="bola" r="8.5"/></g>`).join('');
 
   function medir() {
-    const r = carta.getBoundingClientRect(), f = $('#memorial').getBoundingClientRect();
+    const r = carta.getBoundingClientRect(), f = $('#medidas').getBoundingClientRect();
     W = r.width; H = r.height;
     const lado = f.top < r.bottom - 20;
     livre = lado ? f.left : W;
@@ -227,19 +222,13 @@
       }
     });
     $('#rotulos').innerHTML = rot;
-    if (formato === 'pontos') $$('#m-texto .tr').forEach((x, i) => x.classList.toggle('feito', i < feitos));
+    $$('.lado').forEach(x => x.classList.toggle('feito', +x.dataset.s < feitos));
   }
 
   function pintar() {
     const c = calc(v);
-    pintarMemorial(c); pintarCarta(c);
-    $('#r-area').textContent = `${br(c.area / 1e4, 4)} ha`;
-    $('#r-per').textContent = `${br(c.per)} m`;
+    pintarMedidas(c); pintarCarta(c);
     $('#voltar').hidden = v.every((p, i) => p.e === original[i][0] && p.n === original[i][1]);
-    // no celular o memorial fica abaixo da tela: mostra aqui o trecho alterado
-    const tr = $('#trecho'), s = c.segs[sel];
-    tr.hidden = !s; $('.leitura').classList.toggle('mexeu', !!s);
-    if (s) tr.textContent = `“...vértice P${s.i}, de coordenadas N ${br(v[s.i].n)} m e E ${br(v[s.i].e)} m; ${dms(s.az)} e ${br(s.dist)} m até o vértice P${s.j}...”`;
     pintarDoc(c);
     $('#csv').textContent = 'PONTOS,X,Y\n' + v.map((p, i) => `P${i},${p.e.toFixed(2)},${p.n.toFixed(2)}`).join('\n');
   }
@@ -261,7 +250,7 @@
     const r = carta.getBoundingClientRect(), [x, y] = px(v[sel]);
     arrasto = { dx: e.clientX - r.left - x, dy: e.clientY - r.top - y };
     g.setPointerCapture(e.pointerId);
-    pintar(); destacar(true);
+    pintar();
   });
   verts.addEventListener('pointermove', e => {
     if (!arrasto) return;
@@ -272,7 +261,7 @@
   verts.addEventListener('focusin', e => {
     const g = e.target.closest('.vert');
     if (!g || arrasto) return;
-    terminarAbertura(); sel = +g.dataset.i; pintar(); destacar(true);
+    terminarAbertura(); sel = +g.dataset.i; pintar();
   });
   verts.addEventListener('keydown', e => {
     const k = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
@@ -285,16 +274,12 @@
   });
   $('#voltar').addEventListener('click', () => { v = novo(); sel = -1; pintar(); verts.children[0].focus({ preventScroll: true }); });
 
-  $$('[data-formato]').forEach(b => b.addEventListener('click', () => {
-    terminarAbertura();
+  $('#folha-doc').addEventListener('click', e => {
+    const b = e.target.closest('[data-formato]');
+    if (!b) return;
     formato = b.dataset.formato;
-    $$('[data-formato]').forEach(x => x.setAttribute('aria-pressed', x === b));
-    pintar(); $('#rolagem').scrollTop = 0;
-  }));
-  $('#abrir').addEventListener('click', e => {
-    const on = $('#memorial').classList.toggle('aberto');
-    e.target.setAttribute('aria-expanded', on);
-    e.target.textContent = on ? 'Recolher o memorial' : 'Ver o memorial inteiro';
+    pintarDoc();
+    $(`[data-formato=${formato}]`).focus({ preventScroll: true });
   });
 
   /* ---------- documentos ---------- */
@@ -343,6 +328,13 @@
       return `<h3>PLANILHA DE COORDENADAS</h3>${cab(c)}<h4>PONTOS</h4>` + tabela(['Ponto', 'X (E) m', 'Y (N) m', 'Latitude', 'Longitude'],
         v.map((p, i) => { const g = toLatLon(p.e, p.n, 24); return ['P' + i, br(p.e), br(p.n), br(g.lat, 7), br(g.lon, 7)]; }));
     },
+    memorial(c) {
+      const botao = (id, t) => `<button type="button" data-formato="${id}" aria-pressed="${formato === id}">${t}</button>`;
+      return `<div class="formato" role="group" aria-label="Formato do memorial">${botao('pontos', 'Todos os pontos')}${botao('lados', 'Por lados')}</div>
+        <h3>MEMORIAL DESCRITIVO</h3>${cab(c)}<h4>DESCRIÇÃO DO PERÍMETRO</h4>${formato === 'pontos' ? textoPontos(c) : textoLados(c)}
+        <p>Todas as coordenadas aqui descritas estão georreferenciadas ao Sistema Geodésico Brasileiro e encontram-se representadas no Sistema UTM, referenciadas ao Meridiano Central 39° WGr, fuso 24 Sul, tendo como Datum o SIRGAS 2000. Todos os azimutes e distâncias, área e perímetro foram calculados no plano de projeção UTM.</p>
+        <p style="text-align:right">Senador Pompeu, ${hoje}.</p>`;
+    },
     anuencia(c) {
       const s = c.segs.filter(x => v[x.i].conf === 1), nome = nomes[1];
       return `<h3>DECLARAÇÃO DE ANUÊNCIA DE CONFRONTANTE</h3><dl class="campos"><div><dt>Imóvel:</dt><dd>Sítio Boa Esperança</dd></div><div><dt>Município/UF:</dt><dd>Senador Pompeu/CE</dd></div><div><dt>Confrontação:</dt><dd>${nome}</dd></div></dl>
@@ -352,7 +344,11 @@
         <div class="assina"><span>Confrontante</span><span>Proprietário(a)</span></div>`;
     }
   };
-  function pintarDoc(c) { $('#folha-doc').classList.toggle('coord', aba === 'coord'); $('#folha-doc').innerHTML = docs[aba](c || calc(v)); }
+  function pintarDoc(c) { $('#folha-doc').classList.toggle('coord', aba === 'coord'); $('#folha-doc').innerHTML = docs[aba](c || calc(v));
+    // marca no memorial o que mudou com o ponto movido
+    $$('.doc .pt').forEach(x => x.classList.toggle('on', +x.dataset.p === sel));
+    $$('.doc .md').forEach(x => x.classList.toggle('on', +x.dataset.a === sel || +x.dataset.b === sel));
+  }
   const abas = $$('[role=tab]');
   function abrirAba(b, foco) {
     aba = b.id.slice(4);
@@ -383,12 +379,12 @@
   function terminarAbertura() {
     if (avanco >= 1) return;
     cancelAnimationFrame(quadro); avanco = 1;
-    $('#memorial').classList.remove('andando');
+    $('#medidas').classList.remove('andando');
     pintarCarta(calc(v));
   }
   medir(); pintar(); caminhar();
   if (!calmo) {
-    $('#memorial').classList.add('andando');
+    $('#medidas').classList.add('andando');
     let t0;
     const passo = t => {
       t0 ??= t;
