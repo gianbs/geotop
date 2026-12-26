@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoTop: meça o terreno no celular e saia com o memorial pronto</title>
+<meta name="description" content="Aplicativo Android de medição de terrenos. Marque o perímetro em campo, mesmo sem internet, e gere memorial descritivo, planta em escala, KML, Excel e CSV.">
+<meta name="theme-color" content="#CFE0B0">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="GeoTop">
+<meta property="og:title" content="Meça o terreno no celular. Saia com o memorial pronto.">
+<meta property="og:description" content="Marque o perímetro em campo, mesmo sem internet, e gere memorial, planta e arquivos no próprio aparelho.">
+<!-- Ao publicar, troque por endereço completo: https://seu-dominio/img/compartilhar.png -->
+<meta property="og:image" content="https://gianbs.github.io/geotop/img/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mapa de um lote demarcado em laranja ao lado do memorial descritivo gerado pelo GeoTop">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/marca.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@500..800&family=Noto+Sans:ital,wght@0,400..700;1,500&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+<script src="js/config.js" defer></script>
+<script src="js/geo.js" defer></script>
+<script src="js/pagina.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo faixa">
+  <a class="marca" href="#conteudo" aria-label="GeoTop, início"><img src="img/marca.svg" alt="" width="40" height="40"><span>Geo<b>Top</b></span></a>
+  <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="secoes" hidden><span>Menu</span><i aria-hidden="true"></i></button>
+  <nav id="secoes" aria-label="Seções">
+    <a href="#campo">Como funciona</a>
+    <a href="#documentos">Documentos</a>
+    <a href="#duvidas">Dúvidas</a>
+  </nav>
+</header>
+
+<main id="conteudo">
+  <section class="abertura" aria-labelledby="titulo">
+    <div class="faixa chamada">
+      <h1 id="titulo">Meça o terreno no celular. <span>Saia com o memorial pronto.</span></h1>
+      <div class="chamada-texto">
+        <p>O GeoTop é um aplicativo Android de topografia. Você marca o perímetro em campo, mesmo sem internet, e ele escreve o memorial, desenha a planta e gera os arquivos.</p>
+        <a class="botao" data-acesso href="GeoTop.apk" download><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5 17.5 10M4 20.5h16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b class="rotulo">Baixar o GeoTop</b><small class="detalhe">Android 7 ou superior, 67 MB</small></span></a>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="mapa" id="mapa">
+        <svg id="carta" role="group" aria-label="Mapa de exemplo com oito vértices que podem ser movidos"></svg>
+        <div class="leitura">
+          <p class="dica" id="dica">Arraste um ponto da divisa. O memorial muda junto.</p>
+          <p class="trecho" id="trecho" aria-hidden="true" hidden></p>
+          <dl>
+            <div><dt>Área</dt><dd id="r-area">1,7589 ha</dd></div>
+            <div><dt>Perímetro</dt><dd id="r-per">501,01 m</dd></div>
+          </dl>
+          <button type="button" id="voltar" hidden>Voltar ao original</button>
+        </div>
+      </div>
+      <div class="faixa demo-folha">
+        <article class="folha memorial" id="memorial" aria-label="Memorial descritivo de exemplo">
+          <div class="formato" role="group" aria-label="Formato do memorial">
+            <button type="button" data-formato="pontos" aria-pressed="true">Todos os pontos</button>
+            <button type="button" data-formato="lados" aria-pressed="false">Por lados</button>
+          </div>
+          <div class="rolagem" id="rolagem" tabindex="0" role="region" aria-label="Texto do memorial">
+            <h2>MEMORIAL DESCRITIVO</h2>
+            <dl class="campos" id="m-campos">
+              <div><dt>Imóvel:</dt><dd>Sítio Boa Esperança</dd></div>
+              <div><dt>Município/UF:</dt><dd>Senador Pompeu/CE</dd></div>
+            </dl>
+            <h3>DESCRIÇÃO DO PERÍMETRO</h3>
+            <div id="m-texto"><p>Inicia-se a descrição deste perímetro no vértice P0, de coordenadas N 9389731,21 m e E 455218,45 m; deste, segue confrontando com Estrada Vicinal da Boa Esperança, com os seguintes azimutes e distâncias.</p></div>
+            <p>Todas as coordenadas aqui descritas estão georreferenciadas ao Sistema Geodésico Brasileiro e encontram-se representadas no Sistema UTM, referenciadas ao Meridiano Central 39° WGr, fuso 24 Sul, tendo como Datum o SIRGAS 2000. Todos os azimutes e distâncias, área e perímetro foram calculados no plano de projeção UTM.</p>
+            <p class="data" id="m-data"></p>
+          </div>
+          <button type="button" class="abrir" id="abrir" aria-expanded="false" aria-controls="rolagem">Ver o memorial inteiro</button>
+        </article>
+      </div>
+    </div>
+    <p class="faixa nota-demo">Imóvel e vizinhos fictícios, os mesmos do levantamento de exemplo do aplicativo. O mapa acima é uma ilustração.</p>
+  </section>
+
+  <section class="campo" id="campo" aria-labelledby="t-campo">
+    <div class="faixa">
+      <h2 id="t-campo">Do primeiro marco ao documento, sem redigitar nada</h2>
+      <div class="caminho-caixa">
+      <svg viewBox="0 0 100 84" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+      <ol class="caminho">
+        <li>
+          <h3>Baixe o mapa da região</h3>
+          <p>Antes de sair, busque a cidade e guarde a imagem de satélite no aparelho. Lá no terreno, o mapa abre sem sinal.</p>
+          <div class="peca" aria-hidden="true"><span class="p-barra"><i></i></span><span class="p-botao">Baixar para uso offline</span></div>
+        </li>
+        <li>
+          <h3>Marque os pontos</h3>
+          <p>Fique parado no marco e o app tira a média de 10 leituras do GPS. Se não dá para chegar lá, ponha a mira do mapa sobre o ponto.</p>
+          <div class="peca" aria-hidden="true"><span class="p-chave"><span>Mira</span><span class="on">GPS</span></span><span class="p-coleta">Coletando 7/10</span></div>
+        </li>
+        <li>
+          <h3>Diga quem são os vizinhos</h3>
+          <p>Toque nos trechos da divisa, um ou vários, e escolha o confrontante. O nome entra no memorial e na planta.</p>
+          <div class="peca" aria-hidden="true"><span class="p-linha"><i style="background:#1769FF"></i>P3 a P4: José Alves Pereira</span><span class="p-linha"><i style="background:#0D9A58"></i>P4 a P5: Riacho Fundo</span></div>
+        </li>
+        <li>
+          <h3>Gere e envie</h3>
+          <p>Escolha o documento e compartilhe direto do celular. Tudo é montado no aparelho, então funciona até na beira da cerca.</p>
+          <div class="peca" aria-hidden="true"><span class="p-doc"><b>Memorial descritivo</b>Completo ou por lados, com edição do texto</span></div>
+        </li>
+      </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="documentos" id="documentos" aria-labelledby="t-doc">
+    <div class="faixa doc-grade">
+      <div class="doc-texto">
+        <h2 id="t-doc">Uma medição, cinco documentos</h2>
+        <p>O memorial sai em PDF e em Word, com todos os pontos ou resumido por norte, sul, leste e oeste. Dá para editar o texto no app e restaurar o original quando quiser.</p>
+        <p>Os outros quatro saem em PDF. As folhas aqui usam o mesmo terreno do mapa: se você moveu um ponto, elas já mudaram.</p>
+        <div class="abas" role="tablist" aria-label="Documentos em PDF" aria-orientation="vertical">
+          <button role="tab" id="aba-planta" aria-controls="folha-doc" aria-selected="true" type="button"><b>Planta em escala</b><span>Desenho com medidas e confrontantes</span></button>
+          <button role="tab" id="aba-areas" aria-controls="folha-doc" aria-selected="false" tabindex="-1" type="button"><b>Quadro de áreas</b><span>Área, perímetro, azimutes e distâncias</span></button>
+          <button role="tab" id="aba-coord" aria-controls="folha-doc" aria-selected="false" tabindex="-1" type="button"><b>Planilha de coordenadas</b><span>UTM e latitude/longitude de cada ponto</span></button>
+          <button role="tab" id="aba-anuencia" aria-controls="folha-doc" aria-selected="false" tabindex="-1" type="button"><b>Anuência dos confrontantes</b><span>Declaração para cada vizinho assinar</span></button>
+        </div>
+      </div>
+      <div class="folha doc" id="folha-doc" role="tabpanel" aria-labelledby="aba-planta" tabindex="0"></div>
+    </div>
+  </section>
+
+  <section class="arquivos" aria-labelledby="t-arq">
+    <div class="faixa arq-grade">
+      <div>
+        <h2 id="t-arq">Leve os pontos para o programa que você já usa</h2>
+        <dl class="formatos">
+          <div><dt>KML e KMZ</dt><dd>Perímetro, vértices e pontos de interesse no Google Earth ou no QGIS.</dd></div>
+          <div><dt>Excel</dt><dd>Planilha com ponto, X e Y em colunas separadas.</dd></div>
+          <div><dt>CSV</dt><dd>Para CAD e GIS, com ponto decimal e vírgula só entre colunas.</dd></div>
+          <div><dt>Texto</dt><dd>Copie os pontos e cole no Word, no Excel ou em uma mensagem.</dd></div>
+        </dl>
+      </div>
+      <figure class="csv">
+        <figcaption>Sitio_Boa_Esperanca_vertices.csv</figcaption>
+        <pre id="csv" tabindex="0" aria-label="Conteúdo do arquivo CSV">PONTOS,X,Y
+P0,455218.45,9389731.21</pre>
+      </figure>
+    </div>
+  </section>
+
+  <section class="recursos" aria-labelledby="t-rec">
+    <div class="faixa">
+      <h2 id="t-rec">Feito para onde o sinal acaba</h2>
+      <dl class="lista">
+        <div><dt>Trabalha sem internet</dt><dd>Medir, editar e gerar documentos depende só do aparelho. A internet é usada no primeiro acesso, para baixar mapas e para a cópia na nuvem.</dd></div>
+        <div><dt>Filtra o GPS ruim</dt><dd>Leituras com erro acima do limite ficam fora da média. Você escolhe o limite: 3, 5 ou 10 metros.</dd></div>
+        <div><dt>Aceita correção</dt><dd>Arraste o vértice, insira outro no meio do lado, exclua, digite a coordenada ou desfaça. A área se atualiza na hora.</dd></div>
+        <div><dt>Calcula em SIRGAS 2000</dt><dd>Coordenadas UTM, azimutes e distâncias no plano de projeção ou sobre o elipsoide, à sua escolha no memorial.</dd></div>
+        <div><dt>Organiza por cliente</dt><dd>Cada proprietário reúne seus imóveis, com a soma das áreas e os dados que entram nos documentos.</dd></div>
+        <div><dt>Guarda uma cópia</dt><dd>Quando o sinal volta, os levantamentos sobem para a sua conta. Trocou de celular? Entre com o mesmo e-mail.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="publico" aria-labelledby="t-pub">
+    <div class="faixa pub-grade">
+      <div class="pub-principal">
+        <h2 id="t-pub">Para topógrafos e técnicos</h2>
+        <p>Faça o reconhecimento da área, confira divisas e volte do campo com a minuta do memorial escrita. Seu nome, título, CREA e o logotipo da empresa saem nos documentos.</p>
+      </div>
+      <div class="pub-outros">
+        <div><h3>Produtores rurais</h3><p>Saiba quantos hectares tem o pasto ou o talhão e leve a planta para conversar com o técnico.</p></div>
+        <div><h3>Corretores</h3><p>Mostre ao comprador onde passa a divisa e envie o perímetro para abrir no Google Earth.</p></div>
+        <div><h3>Advogados</h3><p>Visualize as confrontações do imóvel e trabalhe o texto do memorial no Word.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="duvidas" id="duvidas" aria-labelledby="t-duv">
+    <div class="faixa duv-grade">
+      <h2 id="t-duv">Antes de levar para o cartório</h2>
+      <div>
+        <details open><summary>O memorial serve para cartório ou Incra?</summary><p>O GeoTop monta o texto e os desenhos, mas não garante que um órgão vá aceitá-los. Documento oficial depende de um responsável técnico habilitado, que confere as medidas, assina e responde por elas.</p></details>
+        <details><summary>Qual é a precisão?</summary><p>A do GPS do seu celular. Aparelhos comuns chegam a 3 a 5 metros de erro em céu aberto, e mata fechada piora isso. A média de leituras reduz a oscilação, mas não substitui um receptor geodésico. Se você tem coordenadas medidas com outro equipamento, pode digitá-las em cada vértice.</p></details>
+        <details><summary>Posso usar tudo assim que criar a conta?</summary><p>Medir, marcar vértices e cadastrar clientes e confrontantes, sim. Os documentos e as exportações são liberados depois que a sua conta é aprovada.</p></details>
+        <details><summary>Funciona em qual celular?</summary><p>Em aparelhos com Android 7 ou mais recente e GPS.</p></details>
+        <details><summary>O app mede altitude ou desnível?</summary><p>Não. Ele trabalha em planta: área, perímetro, azimutes e distâncias horizontais.</p></details>
+        <details><summary>Onde ficam meus levantamentos?</summary><p>No seu celular, com uma cópia na nuvem ligada à sua conta. Os mapas baixados ficam só no aparelho.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="acesso" id="acesso" aria-labelledby="t-ace">
+    <div class="faixa">
+      <h2 id="t-ace">Leve o GeoTop no próximo levantamento</h2>
+      <a class="botao" data-acesso href="GeoTop.apk" download><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5 17.5 10M4 20.5h16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b class="rotulo">Baixar o GeoTop</b><small class="detalhe">Android 7 ou superior, 67 MB</small></span></a>
+      <div class="instalar">
+        <h3>Como instalar</h3>
+        <ol>
+          <li>Abra esta página no celular Android e toque em Baixar o GeoTop.</li>
+          <li>Abra o arquivo baixado. Se o Android pedir, permita que o navegador instale aplicativos.</li>
+          <li>Crie sua conta com internet. Você já pode medir; documentos e exportações são liberados após a aprovação da conta.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="faixa rodape">
+  <a class="marca" href="#conteudo" aria-label="GeoTop, voltar ao início"><img src="img/marca.svg" alt="" width="32" height="32"><span>Geo<b>Top</b></span></a>
+  <p>Medição e topografia no Android.</p>
+</footer>
+</body>
+</html>
